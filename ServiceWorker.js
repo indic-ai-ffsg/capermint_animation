@@ -1,4 +1,4 @@
-const cacheName = "Indic-Indic Sign-3.4.3";
+const cacheName = "Indic-Indic Sign-3.4.3-r2"; // r2: animation bundles moved to the indicweb bucket
 const contentToCache = [
     "Build/IndicWeb-v3.4.3.loader.js",
     "Build/IndicWeb-v3.4.3.framework.js",
@@ -15,6 +15,16 @@ self.addEventListener('install', function (e) {
       const cache = await caches.open(cacheName);
       console.log('[Service Worker] Caching all: app shell and content');
       await cache.addAll(contentToCache);
+    })());
+    self.skipWaiting();
+});
+
+// Drop caches from older versions (they hold the old catalog that points at the disabled bucket).
+self.addEventListener('activate', function (e) {
+    e.waitUntil((async function () {
+      const names = await caches.keys();
+      await Promise.all(names.filter(function (n) { return n !== cacheName; }).map(function (n) { return caches.delete(n); }));
+      await self.clients.claim();
     })());
 });
 
