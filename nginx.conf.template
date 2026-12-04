@@ -6,6 +6,21 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # The Addressables catalog/settings, the page and the service worker must never be served stale
+    # (a stale catalog sends the app to old bundle locations), so browsers and Cloudflare must revalidate.
+    location ^~ /StreamingAssets/aa/ {
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        try_files $uri =404;
+    }
+    location = /ServiceWorker.js {
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        try_files $uri =404;
+    }
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
     location / {
         try_files $uri $uri/ =404;
     }
